@@ -1,4 +1,4 @@
-const CACHE = 'othello-v5';
+const CACHE = 'othello-v6';
 
 const STATIC = [
   '/',
