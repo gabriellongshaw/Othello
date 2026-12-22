@@ -1,0 +1,31 @@
+const sky = (id, name, price, top, bottom, tone, cloud, stars = false) => ({ id: `world:${id}`, name, price, top, bottom, tone, cloud, stars });
+
+export const WORLDS = [
+  sky('dawn', 'Dawn', 0, '#bdeee8', '#fde9d0', 'light', '#ffffff'),
+  sky('day', 'Clear day', 60, '#60a5fa', '#e0f2fe', 'dark', '#ffffff'),
+  sky('peach', 'Peach', 60, '#f1b99d', '#fbf3da', 'light', '#ffffff'),
+  sky('lavender', 'Lavender', 65, '#c09df1', '#f5dafb', 'light', '#ffffff'),
+  sky('skyblue', 'Sky blue', 75, '#9dcef1', '#dae0fb', 'light', '#ffffff'),
+  sky('mint', 'Mint', 80, '#a7f3d0', '#ecfdf5', 'light', '#ffffff'),
+  sky('goldenhour', 'Golden hour', 80, '#f1d59d', '#f8fbda', 'light', '#ffffff'),
+  sky('rosedusk', 'Rose dusk', 90, '#350d1e', '#a04c22', 'dark', '#e699b9'),
+  sky('stormfront', 'Stormfront', 95, '#0d1935', '#5b22a0', 'dark', '#99b0e6'),
+  sky('sunset', 'Sunset', 100, '#312e81', '#fb923c', 'dark', '#fda4af'),
+  sky('dusk', 'Dusk', 100, '#1e1b4b', '#be185d', 'dark', '#f9a8d4', true),
+  sky('seamist', 'Sea mist', 105, '#9df1e3', '#daf3fb', 'light', '#ffffff'),
+  sky('cherrysky', 'Cherry sky', 115, '#f19dab', '#fbe2da', 'light', '#ffffff'),
+  sky('candy', 'Candy', 120, '#fbcfe8', '#ddd6fe', 'light', '#ffffff'),
+  sky('embersky', 'Ember sky', 130, '#35170d', '#a0a022', 'dark', '#e6ac99'),
+  sky('night', 'Night', 140, '#020617', '#1e293b', 'dark', '#475569', true),
+  sky('polarnight', 'Polar night', 140, '#0d1e35', '#4c22a0', 'dark', '#99b9e6', true),
+  sky('violethaze', 'Violet haze', 155, '#280d35', '#a0226b', 'dark', '#cc99e6'),
+  sky('jadedawn', 'Jade dawn', 170, '#9df1ce', '#dafbfb', 'light', '#ffffff'),
+  sky('aurora', 'Aurora', 180, '#022c22', '#4c1d95', 'dark', '#6ee7b7', true),
+  sky('cottoncloud', 'Cotton cloud', 185, '#f19dd5', '#fbdae2', 'light', '#ffffff'),
+  sky('bluehour', 'Blue hour', 205, '#0d1435', '#6b22a0', 'dark', '#99a6e6', true),
+  sky('space', 'Deep space', 220, '#000000', '#1e1b4b', 'dark', '#4338ca', true),
+  sky('crimsonsky', 'Crimson sky', 225, '#f19d9d', '#fbe8da', 'light', '#ffffff'),
+  sky('starfield', 'Starfield', 250, '#140d35', '#9522a0', 'dark', '#a699e6', true),
+  sky('moonrise', 'Moonrise', 275, '#110d35', '#8b22a0', 'dark', '#9f99e6', true),
+  sky('northernlights', 'Northern lights', 300, '#0d351b', '#2295a0', 'dark', '#99e6b2', true)
+];

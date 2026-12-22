@@ -1,32 +1,16 @@
-import { applySystemTheme } from '../core/theme.js';
-import { initPageFadeIn, navigateTo } from '../core/transition.js';
-import { initBackButton } from '../components/backButton.js';
-import { initConfetti, resizeConfetti } from '../components/confetti.js';
-import { stopConfetti } from '../components/confetti.js';
-import {
-  initOnlineRefs, loadGameSession, clearGameSession,
-  startOnlineGame, handleOnlineHover, handleOnlineSelect, commitOnlineMove,
-  cancelPendingMove, requestOnlineRestart, leaveOnlineGame, clearOnlineBoard
-} from '../modes/online.js';
-import { initBoardElement } from '../components/board.js';
-import { waitForAuth } from '../core/firebase.js';
+import { initPlayPage } from '../components/playpage.js';
+import { bindBack } from '../components/nav.js';
+import { navigateTo } from '../core/transition.js';
+import { initConfetti, resizeConfetti, stopConfetti } from '../components/confetti.js';
+import { initOnlineRefs, loadGameSession, clearGameSession, startOnlineGame, handleOnlineHover, handleOnlineSelect, commitOnlineMove, cancelPendingMove, selectOrCommit, requestOnlineRestart, leaveOnlineGame, clearOnlineBoard, setHooks } from '../modes/online.js';
+import { waitForAuth } from '../core/rooms.js';
+import { mountCursor } from '../components/cursor.js';
+import { SIZE, initBoardElement } from '../components/board.js';
 import { sendIcon } from '../core/icons.js';
-import { mountVersion } from '../components/version.js';
-
-function addTouchHover(selector) {
-  document.querySelectorAll(selector).forEach(el => {
-    el.addEventListener('touchstart', () => el.classList.add('hover'), { passive: true });
-    const rem = () => el.classList.remove('hover');
-    el.addEventListener('touchend', rem, { passive: true });
-    el.addEventListener('touchcancel', rem, { passive: true });
-    el.addEventListener('touchmove', rem, { passive: true });
-  });
-}
+import { recordHooks } from '../components/record.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
-  applySystemTheme();
-  mountVersion(document.querySelector('.page'));
-  initPageFadeIn();
+  initPlayPage();
   initConfetti();
 
   const boardEl = document.getElementById('board');
@@ -41,34 +25,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     statusEl: null,
     leaderboardEl: document.getElementById('leaderboard'),
     scoreBarEl: document.getElementById('score-bar'),
-    sendBtn,
+    sendBtn
+  });
+
+  bindBack('../../play/', async () => {
+    await leaveOnlineGame();
+    stopConfetti();
+    clearOnlineBoard();
   });
 
   try {
     await waitForAuth();
   } catch (err) {
     console.error('Auth failed:', err);
-    navigateTo('../../');
+    navigateTo('../../play/');
     return;
   }
 
-  const sessionLoaded = loadGameSession();
-  if (!sessionLoaded) { navigateTo('../../'); return; }
+  if (!loadGameSession()) {
+    navigateTo('../../play/');
+    return;
+  }
 
   clearGameSession();
 
+  setHooks(recordHooks(document.getElementById('award')));
   boardEl.style.display = 'grid';
   initBoardElement(boardEl, true);
   startOnlineGame();
-
-  initBackButton({
-    target: '../../',
-    onBack: async () => {
-      await leaveOnlineGame();
-      stopConfetti();
-      clearOnlineBoard();
-    },
-  });
 
   document.getElementById('restart-btn').addEventListener('click', () => requestOnlineRestart());
 
@@ -80,18 +64,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   boardEl.addEventListener('mouseover', e => {
     const cell = e.target.closest('.cell');
-    if (!cell) return;
-    handleOnlineHover(Number(cell.dataset.row), Number(cell.dataset.col));
+    if (cell) handleOnlineHover(Number(cell.dataset.row), Number(cell.dataset.col));
   });
-
   boardEl.addEventListener('mouseleave', () => handleOnlineHover(-1, -1));
-
   boardEl.addEventListener('click', e => {
     const cell = e.target.closest('.cell');
-    if (!cell) return;
-    handleOnlineSelect(Number(cell.dataset.row), Number(cell.dataset.col));
+    if (cell) handleOnlineSelect(Number(cell.dataset.row), Number(cell.dataset.col));
+  });
+
+  mountCursor({
+    boardEl,
+    rows: SIZE,
+    cols: SIZE,
+    mode: 'cell',
+    start: [3, 3],
+    onSelect: (row, col) => selectOrCommit(row, col)
   });
 
   window.addEventListener('resize', resizeConfetti);
-  addTouchHover('.secondary-button, .send-btn');
 });

@@ -1,25 +1,12 @@
-import { applySystemTheme } from '../core/theme.js';
-import { initPageFadeIn, navigateTo } from '../core/transition.js';
-import { initBackButton } from '../components/backButton.js';
-import { waitForAuth } from '../core/firebase.js';
+import { initPlayPage } from '../components/playpage.js';
+import { bindBack } from '../components/nav.js';
+import { navigateTo } from '../core/transition.js';
+import { waitForAuth } from '../core/rooms.js';
 import { joinGame, saveGameSession } from '../modes/online.js';
 import { openQrScanner } from '../components/qrScanner.js';
-import { mountVersion } from '../components/version.js';
-
-function addTouchHover(selector) {
-  document.querySelectorAll(selector).forEach(el => {
-    el.addEventListener('touchstart', () => el.classList.add('hover'), { passive: true });
-    const rem = () => el.classList.remove('hover');
-    el.addEventListener('touchend', rem, { passive: true });
-    el.addEventListener('touchcancel', rem, { passive: true });
-    el.addEventListener('touchmove', rem, { passive: true });
-  });
-}
 
 document.addEventListener('DOMContentLoaded', async () => {
-  applySystemTheme();
-  mountVersion(document.querySelector('.page'));
-  initPageFadeIn();
+  initPlayPage();
 
   const joinCodeInput = document.getElementById('join-code-input');
   const joinGameBtn = document.getElementById('join-game-btn');
@@ -67,7 +54,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   let authReady = false;
-  try { await waitForAuth(); authReady = true; } catch (err) { console.error('Auth failed:', err); }
+
+  try {
+    await waitForAuth();
+    authReady = true;
+  } catch (err) {
+    console.error('Auth failed:', err);
+  }
 
   const params = new URLSearchParams(location.search);
   const codeParam = params.get('code');
@@ -77,7 +70,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   joinGameBtn.addEventListener('click', () => {
-    if (!authReady) { setJoinStatus('Connecting… please wait.'); return; }
+    if (!authReady) { setJoinStatus('Connecting\u2026 please wait.'); return; }
     const code = joinCodeInput.value.trim().toUpperCase();
     joinCodeInput.value = code;
     joinGame(code, () => {
@@ -86,9 +79,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }, text => { setJoinStatus(text); });
   });
 
-  joinCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') joinGameBtn.click(); });
+  joinCodeInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') joinGameBtn.click();
+  });
 
-  initBackButton({ target: '../' });
+  bindBack('../');
 
   scanQrBtn?.addEventListener('click', () => {
     openQrScanner({
@@ -97,14 +92,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         try {
           const url = new URL(data);
           code = url.searchParams.get('code') || url.searchParams.get('join') || data;
-        } catch (_) { code = data; }
+        } catch (_) {
+          code = data;
+        }
         joinCodeInput.value = code.trim().toUpperCase();
         joinCodeInput.focus();
         setQrStatus('');
       },
-      onError: msg => { setQrStatus(msg); },
+      onError: msg => {
+        setQrStatus(msg);
+      },
     });
   });
 
-  addTouchHover('.button, .secondary-button');
 });

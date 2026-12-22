@@ -8,7 +8,7 @@ import {
 } from '../components/board.js';
 import { startConfetti, stopConfetti } from '../components/confetti.js';
 
-const NAMES = { 1: 'Black', 2: 'White' };
+const NAMES = { 1: 'Player 1', 2: 'Player 2' };
 
 let boardState = createStartBoard();
 let currentPlayer = 1;
@@ -66,7 +66,7 @@ export function startOfflineGame() {
 
   restartBtn.style.display = 'inline-flex';
   if (sendBtn) sendBtn.disabled = true;
-  setInfo(`Black's turn`);
+  setInfo("Player 1's turn");
   setSubInfo('');
   renderLeaderboard();
 }
@@ -204,7 +204,7 @@ export async function restartOfflineGame() {
   renderBoardFull(boardEl, boardState);
   updateScoreBar(scoreBarEl, boardState);
   showValidMoves(boardEl, getValidMoves(boardState, 1));
-  setInfo(`Black's turn`);
+  setInfo("Player 1's turn");
   setSubInfo('');
   renderLeaderboard();
 
@@ -216,13 +216,13 @@ function renderLeaderboard() {
   leaderboardEl.innerHTML = `
     <div class="lb-row">
       <span class="lb-dot lb-dot-player"></span>
-      <span class="lb-name">Black</span>
+      <span class="lb-name">Player 1</span>
       <span class="lb-score">${leaderboard.p1}</span>
     </div>
     <div class="lb-divider"></div>
     <div class="lb-row">
       <span class="lb-dot lb-dot-player2"></span>
-      <span class="lb-name">White</span>
+      <span class="lb-name">Player 2</span>
       <span class="lb-score">${leaderboard.p2}</span>
     </div>
     <div class="lb-divider"></div>
@@ -250,4 +250,11 @@ function setSubInfo(text) {
   subInfoEl.textContent = text;
   if (text) subInfoEl.classList.add('has-text');
   else subInfoEl.classList.remove('has-text');
+}
+export function selectOrCommit(row, col) {
+  if (pendingRow === row && pendingCol === col) {
+    commitMove();
+    return;
+  }
+  handleOfflineSelect(row, col);
 }

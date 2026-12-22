@@ -1,0 +1,1 @@
+export const paletteDefaults = dark => (dark ? { frame: '#1d3b2e', cell: '#1bb37a' } : { frame: '#ffffff', cell: '#2fd08f' });

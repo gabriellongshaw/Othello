@@ -12,7 +12,7 @@ const firebaseConfig = {
   measurementId: "G-60L6E0S12V"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig, 'rooms');
 export const db = getFirestore(app);
 export const auth = getAuth(app);
 

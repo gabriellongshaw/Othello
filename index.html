@@ -1,51 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-game="othello" data-name="Othello">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Play Othello offline or online with friends!">
-  <meta name="keywords" content="Othello, Reversi, play Othello, Gabriel Longshaw">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.vercel.app; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+  <script src="assets/js/core/shell.js"></script>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="The classic flipping strategy game. Play on one device, online with a room code, or against a bot from easy to impossible. Earn coins, unlock discs, finishes, boards and skies, and climb the leaderboard.">
+  <meta name="keywords" content="Othello, Reversi, board game, web game, browser game, Gabriel Longshaw">
   <meta name="author" content="Gabriel Longshaw">
-  <title>Othello</title>
-  <meta name="theme-color" content="#f3faf6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1512" media="(prefers-color-scheme: dark)">
+  <title>Othello | Flip the Board</title>
+  <link rel="canonical" href="https://www.gabriellongshaw.co.uk/projects/Othello/">
+  <meta name="theme-color" content="#f0fdf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#04140d" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/favicon/apple-icon-180x180.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon/favicon-16x16.png">
-  <link rel="shortcut icon" href="assets/images/favicon/favicon.ico">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL,GRAD,wght,opsz@1,0,500,24&display=swap" rel="stylesheet">
+  <meta property="og:site_name" content="Othello">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Othello | Flip the Board">
+  <meta property="og:description" content="The classic flipping strategy game. Play on one device, online with a room code, or against a bot from easy to impossible. Earn coins, unlock discs, finishes, boards and skies, and climb the leaderboard.">
+  <meta property="og:url" content="https://www.gabriellongshaw.co.uk/projects/Othello/">
+  <meta property="og:image" content="https://www.gabriellongshaw.co.uk/projects/Othello/assets/images/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Othello: a green board with black and white discs and a Play button">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Othello | Flip the Board">
+  <meta name="twitter:description" content="The classic flipping strategy game. Play on one device, online with a room code, or against a bot from easy to impossible. Earn coins, unlock discs, finishes, boards and skies, and climb the leaderboard.">
+  <meta name="twitter:image" content="https://www.gabriellongshaw.co.uk/projects/Othello/assets/images/preview.png">
+  <link rel="icon" type="image/svg+xml" href="assets/images/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="assets/css/variables.css">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/main.css">
-  <link rel="stylesheet" href="assets/css/platform-animations.css">
   <link rel="stylesheet" href="assets/css/animations.css">
   <link rel="stylesheet" href="assets/css/components/screens.css">
   <link rel="stylesheet" href="assets/css/components/buttons.css">
   <link rel="stylesheet" href="assets/css/components/account.css">
-  <link rel="stylesheet" href="assets/css/components/account-corner.css">
-  <link rel="canonical" href="https://www.gabriellongshaw.co.uk/projects/Othello/">
+  <link rel="stylesheet" href="assets/css/components/hud.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 <body>
   <div class="page">
-    <div class="account pending" id="account"></div>
-    <h1>Othello</h1>
-    <div class="button-container">
-      <a href="offline/" class="button"><i class="fa-solid fa-user-friends"></i> Play Offline</a>
-      <a href="online/" class="button" id="play-online-btn"><i class="fa-solid fa-wifi"></i> Play Online</a>
-      <a href="bot/" class="button"><i class="fa-solid fa-robot"></i> Play vs Bot</a>
+    <canvas id="home-canvas" class="stage-canvas"></canvas>
+    <header class="home-top">
+      <nav class="home-nav" aria-label="Menu">
+      <a href="quests/" class="nav-button" id="quests-btn" aria-label="Quests">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+        <span class="nav-label">Quests</span>
+        <span class="badge-dot hidden" id="quests-badge"></span>
+      </a>
+      <a href="leaderboard/" class="nav-button" id="board-btn" aria-label="Leaderboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+        <span class="nav-label">Leaderboard</span>
+      </a>
+      <a href="friends/" class="nav-button" id="friends-btn" aria-label="Friends">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-label">Friends</span>
+        <span class="badge-dot hidden" id="friends-badge"></span>
+      </a>
+      <a href="polls/" class="nav-button" id="polls-btn" aria-label="Polls">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21v-7"/><path d="M12 21V4"/><path d="M19 21v-11"/></svg>
+        <span class="nav-label">Polls</span>
+      </a>
+      <a href="announcements/" class="nav-button" id="announcements-btn" aria-label="Announcements">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        <span class="nav-label">News</span>
+      </a>
+    </nav>
+      <div class="home-tools">
+        <div class="account home-account" id="account"></div>
+      </div>
+    </header>
+    <div class="home-content">
+      <h1>Othello</h1>
+      <p class="tagline">Flip the board.</p>
+      <a href="play/" class="button" id="play-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+        Play
+      </a>
+      <a href="shop/" class="secondary-button" id="shop-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Shop
+      </a>
+      <a href="https://www.gabriellongshaw.co.uk/Arcade/" target="_top" class="secondary-button" id="arcade-btn" data-arcade>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        More games
+      </a>
+      <p class="home-best" id="home-best"></p>
     </div>
     <div class="credits-container">
-      <p><a class="credits-copyright">&copy;</a> 2026 Gabriel Longshaw. All rights reserved.</p>
-      <p>Created by <a class="credits-link" target="_blank" href="https://www.gabriellongshaw.co.uk">Gabriel Longshaw</a></p>
-      <p><a class="credits-link" target="_blank" href="https://github.com/gabriellongshaw/Othello">Source Code</a></p>
-      <p><a class="credits-link" data-arcade href="https://www.gabriellongshaw.co.uk/Arcade/">More games</a></p>
+      <p><span class="credits-copyright">&copy;</span> 2026 Gabriel Longshaw. All rights reserved.</p>
+      <p>Created by <a class="credits-link" target="_blank" rel="noopener" href="https://www.gabriellongshaw.co.uk">Gabriel Longshaw</a></p>
+      <p><a class="credits-link" target="_blank" rel="noopener" href="https://github.com/gabriellongshaw/Othello">Source code</a> &middot; <a class="credits-link" target="_blank" rel="noopener" href="privacy/">Privacy</a></p>
     </div>
   </div>
-  <script src="assets/js/core/sw.js"></script>
   <script type="module" src="assets/js/pages/home.js"></script>
 </body>
 </html>

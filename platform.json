@@ -1,8 +1,4 @@
 {
-  "kind": "site",
-  "bundle": "boardgame",
-  "id": "othello",
-  "name": "Othello",
   "source": "https://github.com/gabriellongshaw/arcade-platform.git",
   "ref": "latest"
 }

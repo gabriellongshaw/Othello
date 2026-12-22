@@ -9,6 +9,17 @@ import {
 import { startConfetti, stopConfetti } from '../components/confetti.js';
 import { chooseMove } from './botEngine.js';
 
+let hooks = {};
+
+export function setHooks(next) {
+  hooks = next;
+}
+
+const countPlies = () => {
+  const { p1, p2 } = countDiscs(boardState);
+  return p1 + p2 - 4;
+};
+
 let boardEl, infoEl, subInfoEl, restartBtn, leaderboardEl, scoreBarEl, sendBtn;
 
 let boardState = createStartBoard();
@@ -66,9 +77,10 @@ export function startBotGame() {
   updateScoreBar(scoreBarEl, boardState);
   restartBtn.style.display = 'inline-flex';
   if (sendBtn) sendBtn.disabled = true;
-  setInfo('Your turn (Black)');
+  setInfo('Your turn');
   setSubInfo('');
   renderLeaderboard();
+  if (hooks.onStart) hooks.onStart();
 }
 
 export function handleBotHover(row, col) {
@@ -202,7 +214,7 @@ async function doBotMove() {
 
     currentPlayer = 1;
     showValidMoves(boardEl, playerMoves);
-    setInfo('Your turn (Black)');
+    setInfo('Your turn');
     setSubInfo('');
     isAnimating = false;
   } catch (err) {
@@ -213,7 +225,7 @@ async function doBotMove() {
     if (playerMoves.length > 0) {
       currentPlayer = 1;
       showValidMoves(boardEl, playerMoves);
-      setInfo('Your turn (Black)');
+      setInfo('Your turn');
     } else {
       endBotGame();
     }
@@ -222,6 +234,7 @@ async function doBotMove() {
 
 function endBotGame() {
   const winner = getWinner(boardState);
+  if (hooks.onEnd) hooks.onEnd({ mode: 'bot', level: difficulty, result: winner === 0 ? 'draw' : winner === 1 ? 'win' : 'loss', plies: countPlies() });
   const { p1, p2 } = countDiscs(boardState);
   gameActive = false;
   clearValidMoves(boardEl);
@@ -268,9 +281,10 @@ export async function restartBotGame() {
   renderBoardFull(boardEl, boardState);
   updateScoreBar(scoreBarEl, boardState);
   showValidMoves(boardEl, getValidMoves(boardState, 1));
-  setInfo('Your turn (Black)');
+  setInfo('Your turn');
   setSubInfo('');
   renderLeaderboard();
+  if (hooks.onStart) hooks.onStart();
 
   setTimeout(() => { isRestarting = false; }, 200);
 }
@@ -321,4 +335,12 @@ function setSubInfo(text) {
   subInfoEl.textContent = text;
   if (text) subInfoEl.classList.add('has-text');
   else subInfoEl.classList.remove('has-text');
+}
+
+export function selectOrCommit(row, col) {
+  if (pendingRow === row && pendingCol === col) {
+    commitBotMove();
+    return;
+  }
+  handleBotSelect(row, col);
 }

@@ -1,34 +1,23 @@
-import { applySystemTheme } from '../core/theme.js';
-import { initPageFadeIn } from '../core/transition.js';
-import { initBackButton } from '../components/backButton.js';
-import { initConfetti, resizeConfetti } from '../components/confetti.js';
-import { stopConfetti } from '../components/confetti.js';
+import { initPlayPage } from '../components/playpage.js';
+import { bindBack } from '../components/nav.js';
+import { initConfetti, resizeConfetti, stopConfetti } from '../components/confetti.js';
 import {
   initBotRefs, setBotDifficulty, startBotGame,
   handleBotHover, handleBotSelect, commitBotMove,
-  cancelBotMove, restartBotGame, resetBotLeaderboard, clearBotBoard
+  cancelBotMove, restartBotGame, resetBotLeaderboard, clearBotBoard, setHooks, selectOrCommit
 } from '../modes/bot.js';
+import { mountCursor } from '../components/cursor.js';
+import { SIZE } from '../components/board.js';
 import { sendIcon } from '../core/icons.js';
-import { mountVersion } from '../components/version.js';
-
-function addTouchHover(selector) {
-  document.querySelectorAll(selector).forEach(el => {
-    el.addEventListener('touchstart', () => el.classList.add('hover'), { passive: true });
-    const rem = () => el.classList.remove('hover');
-    el.addEventListener('touchend', rem, { passive: true });
-    el.addEventListener('touchcancel', rem, { passive: true });
-    el.addEventListener('touchmove', rem, { passive: true });
-  });
-}
+import { LEVELS } from '../game/rules.js';
+import { recordHooks } from '../components/record.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  applySystemTheme();
-  mountVersion(document.querySelector('.page'));
-  initPageFadeIn();
+  initPlayPage();
   initConfetti();
 
-  const params = new URLSearchParams(location.search);
-  const difficulty = params.get('difficulty') || 'medium';
+  const requested = new URLSearchParams(location.search).get('difficulty');
+  const difficulty = LEVELS.includes(requested) ? requested : 'medium';
 
   const boardEl = document.getElementById('board');
   const sendBtn = document.getElementById('send-btn');
@@ -41,24 +30,21 @@ document.addEventListener('DOMContentLoaded', () => {
     restartBtn: document.getElementById('restart-btn'),
     leaderboardEl: document.getElementById('leaderboard'),
     scoreBarEl: document.getElementById('score-bar'),
-    sendBtn,
+    sendBtn
   });
 
+  setHooks(recordHooks(document.getElementById('award')));
   setBotDifficulty(difficulty);
   resetBotLeaderboard();
   boardEl.style.display = 'grid';
   startBotGame();
 
-  initBackButton({
-    target: '../../',
-    onBack: () => {
-      stopConfetti();
-      clearBotBoard();
-    },
+  bindBack('../../play/', () => {
+    stopConfetti();
+    clearBotBoard();
   });
 
   document.getElementById('restart-btn').addEventListener('click', () => restartBotGame());
-
   if (sendBtn) sendBtn.addEventListener('click', () => commitBotMove());
 
   document.addEventListener('pointerdown', e => {
@@ -67,18 +53,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   boardEl.addEventListener('mouseover', e => {
     const cell = e.target.closest('.cell');
-    if (!cell) return;
-    handleBotHover(Number(cell.dataset.row), Number(cell.dataset.col));
+    if (cell) handleBotHover(Number(cell.dataset.row), Number(cell.dataset.col));
   });
-
   boardEl.addEventListener('mouseleave', () => handleBotHover(-1, -1));
-
   boardEl.addEventListener('click', e => {
     const cell = e.target.closest('.cell');
-    if (!cell) return;
-    handleBotSelect(Number(cell.dataset.row), Number(cell.dataset.col));
+    if (cell) handleBotSelect(Number(cell.dataset.row), Number(cell.dataset.col));
+  });
+
+  mountCursor({
+    boardEl,
+    rows: SIZE,
+    cols: SIZE,
+    mode: 'cell',
+    start: [3, 3],
+    onSelect: (row, col) => selectOrCommit(row, col)
   });
 
   window.addEventListener('resize', resizeConfetti);
-  addTouchHover('.secondary-button, .send-btn');
 });

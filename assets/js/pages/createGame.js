@@ -1,24 +1,11 @@
-import { applySystemTheme } from '../core/theme.js';
-import { initPageFadeIn, navigateTo } from '../core/transition.js';
-import { initBackButton } from '../components/backButton.js';
-import { waitForAuth } from '../core/firebase.js';
+import { initPlayPage } from '../components/playpage.js';
+import { bindBack } from '../components/nav.js';
+import { navigateTo } from '../core/transition.js';
+import { waitForAuth } from '../core/rooms.js';
 import { createGame, cancelWaiting, saveGameSession } from '../modes/online.js';
-import { mountVersion } from '../components/version.js';
-
-function addTouchHover(selector) {
-  document.querySelectorAll(selector).forEach(el => {
-    el.addEventListener('touchstart', () => el.classList.add('hover'), { passive: true });
-    const rem = () => el.classList.remove('hover');
-    el.addEventListener('touchend', rem, { passive: true });
-    el.addEventListener('touchcancel', rem, { passive: true });
-    el.addEventListener('touchmove', rem, { passive: true });
-  });
-}
 
 document.addEventListener('DOMContentLoaded', async () => {
-  applySystemTheme();
-  mountVersion(document.querySelector('.page'));
-  initPageFadeIn();
+  initPlayPage();
 
   const roomCodeSpan = document.getElementById('room-code');
   const roomCodeQr = document.getElementById('room-code-qr');
@@ -42,20 +29,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function resetQr() {
-    roomCodeQr.innerHTML = '';
+    roomCodeQr.replaceChildren();
     roomCodeQrWrap.classList.remove('qr-panel-open');
     if (showQrToggle) {
       showQrToggle.setAttribute('aria-expanded', 'false');
-      showQrToggle.innerHTML = '<i class="fa-solid fa-qrcode"></i> Show QR Code';
+      showQrToggle.textContent = 'Show QR Code';
     }
   }
 
   showQrToggle?.addEventListener('click', () => {
     const open = roomCodeQrWrap.classList.toggle('qr-panel-open');
     showQrToggle.setAttribute('aria-expanded', String(open));
-    showQrToggle.innerHTML = open
-      ? '<i class="fa-solid fa-qrcode"></i> Hide QR Code'
-      : '<i class="fa-solid fa-qrcode"></i> Show QR Code';
+    showQrToggle.textContent = open
+      ? 'Hide QR Code'
+      : 'Show QR Code';
   });
 
   sendLinkBtn?.addEventListener('click', async () => {
@@ -72,21 +59,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
       try {
         await navigator.clipboard.writeText(url);
-        const orig = sendLinkBtn.innerHTML;
-        sendLinkBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
-        setTimeout(() => { sendLinkBtn.innerHTML = orig; }, 1800);
+        const orig = sendLinkBtn.textContent;
+        sendLinkBtn.textContent = 'Copied!';
+        setTimeout(() => { sendLinkBtn.textContent = orig; }, 1800);
       } catch (_) {
         setCreatingStatus('Could not copy to clipboard. Link: ' + url, true);
       }
     }
   });
 
-  initBackButton({
-    target: '../',
-    onBack: async () => {
-      resetQr();
-      await cancelWaiting();
-    },
+  bindBack('../', async () => {
+    resetQr();
+    await cancelWaiting();
   });
 
   try {
@@ -102,8 +86,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   createGame(
     code => {
       roomCodeSpan.textContent = code;
-      currentJoinUrl = location.origin + '/projects/Othello/online/join-game/?code=' + encodeURIComponent(code);
-      roomCodeQr.innerHTML = '';
+      currentJoinUrl = new URL('../join-game/', location.href).href + '?code=' + encodeURIComponent(code);
+      roomCodeQr.replaceChildren();
       new QRCode(roomCodeQr, {
         text: currentJoinUrl,
         width: 148,
@@ -113,7 +97,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         correctLevel: QRCode.CorrectLevel.M,
       });
       if (sendLinkBtn) sendLinkBtn.dataset.url = currentJoinUrl;
-      addTouchHover('#show-qr-toggle, #send-link-btn');
     },
     () => {
       saveGameSession();
@@ -121,5 +104,4 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   );
 
-  addTouchHover('.secondary-button');
 });

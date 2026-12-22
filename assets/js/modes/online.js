@@ -3,8 +3,8 @@ import {
   deleteDoc, onSnapshot, query, where
 } from 'https://www.gstatic.com/firebasejs/10.5.2/firebase-firestore.js';
 
-import { db, auth, waitForAuth } from '../core/firebase.js';
-import { generateCode } from '../core/utils.js';
+import { db, auth, waitForAuth } from '../core/rooms.js';
+import { generateCode } from '../core/boardutils.js';
 import {
   SIZE, createStartBoard, flattenBoard, unflattenBoard,
   getValidMoves, getFlips, applyMove,
@@ -35,6 +35,17 @@ let pendingCol = -1;
 let pendingFlips = [];
 
 let boardEl, infoEl, subInfoEl, restartBtn, statusEl, leaderboardEl, scoreBarEl, sendBtn;
+
+let hooks = {};
+
+export function setHooks(next) {
+  hooks = next;
+}
+
+const countPlies = () => {
+  const { p1, p2 } = countDiscs(boardState);
+  return p1 + p2 - 4;
+};
 
 export const leaderboard = { p1: 0, p2: 0, draws: 0 };
 
@@ -135,12 +146,13 @@ export function startOnlineGame() {
 
   if (playerNumber === 1) {
     showValidMoves(boardEl, getValidMoves(boardState, 1));
-    setInfo('Your turn! (Black)');
+    setInfo('Your turn!');
   } else {
-    setInfo('Waiting for opponent… (White)');
+    setInfo('Waiting for opponent…');
   }
   setSubInfo('');
   renderLeaderboard();
+  if (hooks.onStart) hooks.onStart();
   subscribeToGame();
 }
 
@@ -204,6 +216,7 @@ export async function commitOnlineMove() {
 
   if (gameOver) {
     gameActive = false;
+    if (hooks.onEnd) hooks.onEnd({ mode: 'online', result: draw ? 'draw' : winner === playerNumber ? 'win' : 'loss', plies: countPlies() });
     startConfetti();
     const { p1, p2 } = countDiscs(boardState);
     if (draw) setInfo(`Draw! ${p1}–${p2}`);
@@ -287,6 +300,7 @@ function subscribeToGame() {
       if (sendBtn) sendBtn.disabled = true;
       const winner = data.winner;
       const { p1, p2 } = countDiscs(boardState);
+      if (hooks.onEnd) hooks.onEnd({ mode: 'online', result: winner === 0 ? 'draw' : winner === playerNumber ? 'win' : 'loss', plies: countPlies() });
       if (winner !== 0) {
         if (winner === playerNumber) { leaderboard[playerNumber === 1 ? 'p1' : 'p2']++; startConfetti(); setInfo(`You win! 🎉`); }
         else { leaderboard[playerNumber === 1 ? 'p2' : 'p1']++; setInfo(`You lost!`); }
@@ -348,9 +362,10 @@ async function handleRemoteRestart(data) {
       renderBoardFull(boardEl, boardState);
       updateScoreBar(scoreBarEl, boardState);
       showValidMoves(boardEl, getValidMoves(boardState, 1));
-      setInfo('Your turn! (Black)');
+      setInfo('Your turn!');
       setSubInfo('');
       renderLeaderboard();
+      if (hooks.onStart) hooks.onStart();
       await updateDoc(doc(db, 'othello_games', gameId), {
         restartRequest: false,
         board: flattenBoard(createStartBoard()),
@@ -385,6 +400,7 @@ async function handleRemoteRestart(data) {
   setRestartVisible(false);
   setInfo('Waiting for opponent…');
   setSubInfo('');
+  if (hooks.onStart) hooks.onStart();
   await new Promise(r => setTimeout(r, 200));
   isRestarting = false;
 }
@@ -502,4 +518,11 @@ function setStatus(text, isError = false) {
 }
 function setRestartVisible(visible) {
   restartBtn.style.display = visible ? 'inline-flex' : 'none';
+}
+export function selectOrCommit(row, col) {
+  if (pendingRow === row && pendingCol === col) {
+    commitOnlineMove();
+    return;
+  }
+  handleOnlineSelect(row, col);
 }
