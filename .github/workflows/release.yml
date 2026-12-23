@@ -18,6 +18,7 @@ on:
           - dry-run
           - backfill
           - refresh
+          - announce
 
 permissions:
   contents: write
@@ -44,11 +45,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           MODE: ${{ inputs.mode }}
+          RELEASE_SECRET: ${{ secrets.RELEASE_SECRET }}
+          GAME_API_URL: https://othello-sandy.vercel.app/api/game
         run: |
           case "$MODE" in
             backfill) node scripts/platform/release.mjs --backfill ;;
             refresh) node scripts/platform/release.mjs --backfill --refresh ;;
             dry-run) node scripts/platform/release.mjs --dry ;;
+            announce) node scripts/platform/release.mjs --announce ;;
             *) node scripts/platform/release.mjs ;;
           esac
       - name: Publish version
