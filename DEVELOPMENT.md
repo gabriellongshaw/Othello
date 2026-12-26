@@ -28,13 +28,13 @@ No setup is needed beyond the default `GITHUB_TOKEN`. Locally, `GITHUB_REPOSITOR
 
 ## Structure
 
-- `index.html` — home screen
-- `offline/`, `bot/`, `online/` — the three game modes
-- `assets/js/core/` — Firebase loader, icons, utilities (theme, page transitions and the service-worker registration come from the platform)
-- `assets/js/components/` — the board (confetti, modal, back button, QR scanner and version label come from the platform)
-- `assets/js/modes/` — game logic for each mode
-- `assets/js/pages/` — page entry points
-- `scripts/platform.mjs` — fetches the platform; `scripts/platform/` is the fetched release, check and serve tools
-- `platform.json`, `platform.lock.json`, `release.json`, `release-titles.json` — platform choice, what was fetched, release settings
-- `.github/workflows/` — release workflow
-- `version.json` — current version, written by the release workflow
+- `index.html`: home screen
+- `offline/`, `bot/`, `online/`: the three game modes
+- `assets/js/core/`: Firebase loader, icons, utilities (theme, page transitions and the service-worker registration come from the platform)
+- `assets/js/components/`: the board (confetti, modal, back button, QR scanner and version label come from the platform)
+- `assets/js/modes/`: game logic for each mode
+- `assets/js/pages/`: page entry points
+- `scripts/platform.mjs`: fetches the platform; `scripts/platform/` is the fetched release, check and serve tools
+- `platform.json`, `platform.lock.json`, `release.json`, `release-titles.json`: platform choice, what was fetched, release settings
+- `.github/workflows/`: release workflow
+- `version.json`: current version, written by the release workflow

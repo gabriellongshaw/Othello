@@ -155,7 +155,7 @@ export async function commitBotMove() {
       isAnimating = false;
       return;
     }
-    setInfo('Bot has no moves — your turn again');
+    setInfo('Bot has no moves, your turn again');
     setSubInfo('');
     showValidMoves(boardEl, myMoves);
     isAnimating = false;
@@ -185,7 +185,7 @@ async function doBotMove() {
       if (isGameOver(boardState)) { endBotGame(); return; }
       currentPlayer = 1;
       showValidMoves(boardEl, getValidMoves(boardState, 1));
-      setInfo('Bot has no moves — your turn again');
+      setInfo('Bot has no moves, your turn again');
       return;
     }
     const [row, col] = move;
@@ -204,7 +204,7 @@ async function doBotMove() {
 
     const playerMoves = getValidMoves(boardState, 1);
     if (playerMoves.length === 0) {
-      setInfo('You have no moves — bot plays again');
+      setInfo('You have no moves, so the bot plays again');
       setSubInfo('');
       currentPlayer = 2;
       isAnimating = false;

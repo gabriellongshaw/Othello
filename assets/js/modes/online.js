@@ -99,7 +99,7 @@ export async function joinGame(code, onGameStart, onError) {
     if (snap.empty) { onError?.('Game not found. Check the code and try again.'); return; }
     const docSnap = snap.docs[0];
     const data = docSnap.data();
-    if (data.player1 === auth.currentUser.uid) { onError?.('You created this game — share the code with a friend!'); return; }
+    if (data.player1 === auth.currentUser.uid) { onError?.('You created this game. Share the code with a friend!'); return; }
     if (data.player2 && data.player2 !== auth.currentUser.uid) { onError?.('This game already has two players.'); return; }
     if (data.status === 'finished') { onError?.('This game has already ended.'); return; }
     gameId = docSnap.id;
@@ -323,7 +323,7 @@ function subscribeToGame() {
         showValidMoves(boardEl, myMoves);
         setInfo('Your turn!');
       } else {
-        setInfo('No valid moves — skipping your turn');
+        setInfo('No valid moves, skipping your turn');
       }
     } else {
       clearValidMoves(boardEl);

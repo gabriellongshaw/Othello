@@ -147,7 +147,7 @@ export async function commitMove() {
       isAnimating = false;
       return;
     }
-    setInfo(`${NAMES[next]} has no moves — ${NAMES[currentPlayer]} plays again`);
+    setInfo(`${NAMES[next]} has no moves, so ${NAMES[currentPlayer]} plays again`);
     setSubInfo('');
     showValidMoves(boardEl, sameMoves);
     isAnimating = false;

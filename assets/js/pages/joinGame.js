@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const JOIN_ERRORS = new Set([
     'Game not found. Check the code and try again.',
-    'You created this game — share the code with a friend!',
+    'You created this game. Share the code with a friend!',
     'This game already has two players.',
     'This game has already ended.',
     'Error joining game. Please try again.',
