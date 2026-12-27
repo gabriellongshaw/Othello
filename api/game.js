@@ -10,7 +10,7 @@ import { createPolls } from '../server/polls.js';
 import { CLOUD } from '../assets/js/core/cloud.js';
 import { createPeople, IDENTITY } from '../server/people.js';
 import { cleanGame, checkGame, pointsFor } from '../assets/js/game/rules.js';
-import { Fail, PHOTO_MODES, cleanPhoto, createDispatcher, createHandler, createRunTokens, shortName, whole } from '../server/runtime.js';
+import { Fail, earn, overlaps, PHOTO_MODES, cleanPhoto, createDispatcher, createHandler, createRunTokens, shortName, whole } from '../server/runtime.js';
 
 export { USERNAME, cleanDisplayName, shortName };
 
@@ -19,6 +19,7 @@ const RELEASE_SECRET = process.env.RELEASE_SECRET || '';
 
 const PAGE = 25;
 
+const DAILY_RUN_COINS = 8000;
 const ANON_ACTIONS = new Set(['syncProfile', 'startRun', 'submitRun', 'claimQuest', 'buyItem', 'equipItem', 'getBoard', 'viewProfile', 'listPosts', 'listReplies', 'listAnnouncements']);
 
 const defaults = () => ({
@@ -30,6 +31,9 @@ const defaults = () => ({
   equipped: { ...DEFAULT_EQUIPPED },
   publicBoard: true,
   lastRun: 0,
+  lastEnd: 0,
+  earnedDay: '',
+  earnedCoins: 0,
   lastCoins: 0,
   quests: freshQuests(),
   username: null,
@@ -63,6 +67,9 @@ function sanitize(raw) {
     quests: cleanQuests(data.quests),
     publicBoard: data.publicBoard !== false,
     lastRun: whole(data.lastRun),
+    lastEnd: whole(data.lastEnd),
+    earnedDay: typeof data.earnedDay === 'string' ? data.earnedDay.slice(0, 10) : '',
+    earnedCoins: whole(data.earnedCoins),
     lastCoins: whole(data.lastCoins),
     username: typeof data.username === 'string' && USERNAME.test(data.username.toLowerCase()) ? data.username.toLowerCase() : null,
     usernameAt: whole(data.usernameAt),
@@ -176,8 +183,9 @@ export function createApi({ db, verify, secret, now = () => Date.now(), adminEma
       const out = await db.runTransaction(async tx => {
         const profile = await load(tx, user.uid);
         if (started <= profile.lastRun) return { profile, rejected: 'replay', again: started === profile.lastRun };
+        if (overlaps(started, profile.lastEnd)) return { profile, rejected: 'overlap' };
         const problem = checkGame(run, (now() - started) / 1000);
-        const base = { lastRun: started, lastCoins: 0, updatedAt: FieldValue.serverTimestamp() };
+        const base = { lastRun: started, lastEnd: now(), lastCoins: 0, updatedAt: FieldValue.serverTimestamp() };
         if (problem) {
           console.warn('run rejected', problem, JSON.stringify({ ...run, seconds: (now() - started) / 1000 }));
           tx.update(profileRef(user.uid), base);
@@ -187,15 +195,18 @@ export function createApi({ db, verify, secret, now = () => Date.now(), adminEma
         const weekNow = profile.weekBest.week === week ? profile.weekBest.score : 0;
         const quests = applyRun(profile.quests, { ...run, score: pointsFor(run) }, new Date(now()));
         const points = pointsFor(run);
+        const pay = earn(profile, points, DAILY_RUN_COINS, now());
         const next = {
           ...profile,
-          coins: profile.coins + points,
+          coins: profile.coins + pay.coins,
+          earnedDay: pay.earnedDay,
+          earnedCoins: pay.earnedCoins,
           runs: profile.runs + 1,
           best: profile.best + points,
           weekBest: { week, score: weekNow + points },
           quests
         };
-        tx.update(profileRef(user.uid), { coins: next.coins, runs: next.runs, best: next.best, weekBest: next.weekBest, quests, ...base, lastCoins: points });
+        tx.update(profileRef(user.uid), { coins: next.coins, runs: next.runs, best: next.best, weekBest: next.weekBest, quests, ...base, lastCoins: pay.coins, earnedDay: pay.earnedDay, earnedCoins: pay.earnedCoins });
         return { profile: next, rejected: null };
       });
       if ((!out.rejected || out.again) && !(await publish(user, out.profile))) throw new Fail(503, 'board');
