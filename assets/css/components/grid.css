@@ -315,12 +315,6 @@
   border-bottom: none;
 }
 
-@media (hover: hover) {
-  .cell:hover {
-    background: var(--hover-tint);
-  }
-}
-
 .cell.cursor {
   box-shadow: inset 0 0 0 3px var(--accent-strong);
 }
@@ -328,12 +322,6 @@
 .cell.valid-move {
   cursor: pointer;
   background: var(--valid-tint);
-}
-
-@media (hover: hover) {
-  .cell.valid-move:hover {
-    background: color-mix(in srgb, var(--cell-base) 66%, white);
-  }
 }
 
 .cell::after {
@@ -675,10 +663,4 @@
 
 .send-btn:not(:disabled):active {
   transform: scale(0.97);
-}
-
-@media (hover: hover) {
-  .send-btn:not(:disabled):hover {
-    background: var(--button-bg-hover);
-  }
 }
