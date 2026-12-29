@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="../../assets/css/responsive.css">
 </head>
 <body>
-  <div class="page play-page">
+  <div class="page play-page duel-page">
     <canvas class="stage-canvas" aria-hidden="true"></canvas>
     <div class="hud">
       <button class="leave-button" id="back-btn" aria-label="Back">
@@ -52,13 +52,17 @@
           <div class="score-pill-disc"></div>
         </div>
       </div>
-      <div id="board" class="board" role="grid" aria-label="Othello board"></div>
-      <p id="info" class="info"></p>
-      <p id="sub-info" class="sub-info"></p>
-      <p id="award" class="award"></p>
-      <div class="gamebutton-row">
-        <button id="send-btn" class="send-btn" disabled>Place</button>
-        <button id="restart-btn" class="secondary-button">Restart</button>
+      <div class="board-area">
+        <div id="board" class="board" role="grid" aria-label="Othello board"></div>
+      </div>
+      <div class="game-foot">
+        <p id="info" class="info"></p>
+        <p id="sub-info" class="sub-info"></p>
+        <p id="award" class="award"></p>
+        <div class="gamebutton-row">
+          <button id="send-btn" class="send-btn" disabled>Place</button>
+          <button id="restart-btn" class="secondary-button">Restart</button>
+        </div>
       </div>
     </div>
     <canvas id="confetti-canvas"></canvas>

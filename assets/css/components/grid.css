@@ -21,6 +21,33 @@
   z-index: 0;
 }
 
+.duel-page.play-page {
+  padding: calc(64px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  overflow: hidden;
+  touch-action: none;
+}
+
+.duel-page .game-inner {
+  flex: 1;
+  min-height: 0;
+  margin-block: 0;
+}
+
+.duel-page .game-inner > * {
+  flex-shrink: 0;
+}
+
+.duel-page .game-inner > .board-area {
+  display: flex;
+  flex-shrink: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: min(88vw, 480px);
+  min-height: 0;
+  container-type: size;
+}
+
 .play-page h1 {
   font-size: clamp(1.8rem, 8vmin, 2.6rem);
   color: var(--sky-text);
@@ -228,7 +255,7 @@
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
   gap: 0;
-  width: min(88vw, 56vh, 480px);
+  width: min(100cqw, 100cqh, 480px);
   aspect-ratio: 1 / 1;
   margin: 0 auto;
   overflow: hidden;
