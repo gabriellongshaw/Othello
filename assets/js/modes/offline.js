@@ -247,9 +247,8 @@ function setInfo(text) {
 }
 
 function setSubInfo(text) {
-  subInfoEl.textContent = text;
-  if (text) subInfoEl.classList.add('has-text');
-  else subInfoEl.classList.remove('has-text');
+  if (text) subInfoEl.textContent = text;
+  subInfoEl.classList.toggle('has-text', !!text);
 }
 export function selectOrCommit(row, col) {
   if (pendingRow === row && pendingCol === col) {

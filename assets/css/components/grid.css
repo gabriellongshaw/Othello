@@ -489,33 +489,55 @@
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--sky-text);
-  transition: color 0.6s ease;
+  transition: opacity 0.18s ease, color 0.6s ease;
 }
 
 .sub-info {
-  max-height: 0;
-  margin: 0;
-  overflow: hidden;
+  min-height: 2.8em;
+  margin: 2px 0 4px;
   font-size: 0.8rem;
   font-weight: 500;
+  line-height: 1.4;
   color: var(--sky-meta);
   opacity: 0;
-  transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease, color 0.6s ease;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease, transform 0.3s ease, color 0.6s ease;
 }
 
 .sub-info.has-text {
-  max-height: 3em;
-  margin: 2px 0 4px;
   opacity: 1;
+  transform: translateY(0);
 }
 
 .gamebutton-row {
+  min-height: 52px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 12px;
   margin-top: 12px;
+}
+
+.gamebutton-row > #restart-btn {
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s, background-color 0.2s ease;
+}
+
+.gamebutton-row > #restart-btn.is-hidden {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.join-section .text-input {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  color: var(--text);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.join-section .text-input::placeholder {
+  color: var(--meta-text);
 }
 
 .award {

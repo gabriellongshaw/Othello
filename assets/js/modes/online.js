@@ -506,9 +506,8 @@ function setInfo(text) {
   }, 180);
 }
 function setSubInfo(text) {
-  subInfoEl.textContent = text;
-  if (text) subInfoEl.classList.add('has-text');
-  else subInfoEl.classList.remove('has-text');
+  if (text) subInfoEl.textContent = text;
+  subInfoEl.classList.toggle('has-text', !!text);
 }
 function setStatus(text, isError = false) {
   if (!statusEl) return;
@@ -517,7 +516,7 @@ function setStatus(text, isError = false) {
   else statusEl.classList.remove('status-error');
 }
 function setRestartVisible(visible) {
-  restartBtn.style.display = visible ? 'inline-flex' : 'none';
+  restartBtn.classList.toggle('is-hidden', !visible);
 }
 export function selectOrCommit(row, col) {
   if (pendingRow === row && pendingCol === col) {
