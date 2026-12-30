@@ -24,7 +24,7 @@ If a release commit is undone, amended or force pushed, the next push moves the 
 
 The workflow can also be run by hand from the Actions tab with a mode: `release`, `dry-run` (prints the next version and notes only), `backfill` (creates releases with notes for existing tags that have none, using the titles in `release-titles.json`) or `refresh` (rewrites the notes and titles of existing releases).
 
-No setup is needed beyond the default `GITHUB_TOKEN`. Locally, `GITHUB_REPOSITORY=gabriellongshaw/Othello node scripts/platform/release.mjs --dry` shows what the next release would be.
+No setup is needed beyond the default `GITHUB_TOKEN`. Locally, `GITHUB_REPOSITORY=gabriellongshaw/othello node scripts/platform/release.mjs --dry` shows what the next release would be.
 
 ## Structure
 

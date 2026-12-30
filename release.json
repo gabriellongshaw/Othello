@@ -1,7 +1,7 @@
 {
   "id": "othello",
   "name": "Othello",
-  "repo": "gabriellongshaw/Othello",
+  "repo": "gabriellongshaw/othello",
   "tagPrefix": "v",
   "versionFile": "version.json"
 }

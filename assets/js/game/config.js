@@ -9,7 +9,7 @@ export const GAME = {
   manifestDescription: 'The classic flipping strategy game. Play friends or a bot, earn coins, shop for discs and boards, and climb the leaderboard.',
   keywords: 'Othello, Reversi, board game, web game, browser game, Gabriel Longshaw',
   tagline: 'Flip the board.',
-  siteUrl: 'https://www.gabriellongshaw.co.uk/projects/Othello/',
+  siteUrl: 'https://www.gabriellongshaw.co.uk/projects/othello/',
   preview: { width: 1200, height: 630, alt: 'Othello: a green board with black and white discs and a Play button' },
   orientation: null,
 
@@ -31,7 +31,7 @@ export const GAME = {
     play: { script: 'https://cdnjs.cloudflare.com https://cdn.jsdelivr.net' }
   },
 
-  release: { repo: 'gabriellongshaw/Othello', tagPrefix: 'v' },
+  release: { repo: 'gabriellongshaw/othello', tagPrefix: 'v' },
 
   copy: {
     players: 'players',
