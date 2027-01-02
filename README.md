@@ -1,24 +1,9 @@
 # Othello
 
-Othello as part of Gabriel Longshaw's arcade. Play on one device, online with a room code, or against a bot from easy to impossible. Bot and online wins earn coins, which unlock pieces, finishes, boards and skies in the shop.
+Othello in your browser. Play someone on the same device, online with a room code, or against a bot. Winning earns coins for new pieces and boards.
 
-## Run locally
+**Play:** [www.gabriellongshaw.co.uk/projects/othello](https://www.gabriellongshaw.co.uk/projects/othello/)
 
-```
-npm install
-npm start
-```
+Notes for running the code are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-Shared arcade files come from [arcade-platform](https://github.com/gabriellongshaw/arcade-platform) via `npm run platform`. Game code lives in `assets/js/modes`, `assets/js/pages`, `assets/js/components` and `assets/js/core/cosmetics.js`.
-
-## Coins
-
-Bot wins pay 15 (easy), 30 (medium), 60 (hard), 100 (expert) or 175 (impossible). Online wins pay 60, draws 30 and losses 15. Local games earn nothing. Points are also the leaderboard score.
-
-## Online rooms
-
-Rooms use their own Firebase project (`assets/js/core/rooms.js`), separate from the arcade account project.
-
-## Scripts
-
-`npm test` runs the platform check and the unit tests.
+© [Gabriel Longshaw](https://www.gabriellongshaw.co.uk). All rights reserved.
